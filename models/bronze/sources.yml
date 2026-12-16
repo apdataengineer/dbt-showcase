@@ -8,9 +8,8 @@ sources:
       Loaded via BigQuery public datasets — no ingestion tool needed.
     database: bigquery-public-data
     schema: thelook_ecommerce
-    
-    tables:
 
+    tables:
       - name: orders
         description: "Raw customer orders"
 
