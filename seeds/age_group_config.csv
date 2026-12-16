@@ -1,0 +1,5 @@
+age_group,min_age,max_age,marketing_segment,discount_pct
+Gen Z,0,24,Youth,10
+Millennial,25,39,Prime,5
+Gen X,40,54,Established,5
+Boomer+,55,99,Senior,8

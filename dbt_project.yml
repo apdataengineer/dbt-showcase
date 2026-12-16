@@ -47,6 +47,21 @@ seeds:
     +schema: seed_data
     +quote_columns: false
 
+    order_status_labels:
+      +column_types:
+        status_code:   STRING
+        status_label:  STRING
+        is_active:     BOOLEAN
+        display_order: INT64
+        
+    age_group_config:
+      +column_types:
+        age_group:         STRING
+        min_age:           INT64
+        max_age:           INT64
+        marketing_segment: STRING
+        discount_pct:      FLOAT64
+
 
 snapshots:
   apdataengineer-dbt:

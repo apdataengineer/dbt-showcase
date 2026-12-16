@@ -1,0 +1,7 @@
+status_code,status_label,is_active,display_order
+placed,Order Placed,true,1
+processing,Processing,true,2
+shipped,Shipped,true,3
+complete,Delivered,true,4
+returned,Returned,true,5
+cancelled,Cancelled,false,6
