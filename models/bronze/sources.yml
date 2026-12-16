@@ -8,28 +8,17 @@ sources:
       Loaded via BigQuery public datasets — no ingestion tool needed.
     database: bigquery-public-data
     schema: thelook_ecommerce
-
     
-
-    freshness:
-      warn_after: { count: 1, period: hour }
-      error_after: { count: 2, period: hour }
-
     tables:
 
       - name: orders
         description: "Raw customer orders"
-        freshness: null 
-        loaded_at_field: null
+
       - name: users
         description: "Raw customer profiles"
-        freshness: null 
-        loaded_at_field: null
 
       - name: order_items
         description: "Raw line items per order"
-        loaded_at_field: created_at 
+
       - name: products
         description: "Raw product catalog"
-        freshness: null 
-        loaded_at_field: null
