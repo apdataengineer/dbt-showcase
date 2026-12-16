@@ -2,15 +2,87 @@ version: 2
 
 sources:
   - name: thelook_ecommerce
-    description: "TheLook e-commerce public dataset by Google"
+    description: >
+      TheLook e-commerce public dataset by Google.
+      Simulates a fictional e-commerce clothing store.
+      Loaded via BigQuery public datasets — no ingestion tool needed.
     database: bigquery-public-data
     schema: thelook_ecommerce
+
+    # Freshness applied to all tables unless overridden per table
+    freshness:
+      warn_after:  {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+
+    tags: ['raw', 'ecommerce']
+
     tables:
+
       - name: orders
-        description: "Raw customer orders"
+        description: "Raw customer orders from the transactional database."
+        loaded_at_field: created_at
+        tags: ['daily']
+        columns:
+          - name: order_id
+            description: "Primary key — unique identifier for each order."
+            tests:
+              - unique
+              - not_null
+          - name: status
+            description: "Current status of the order."
+            tests:
+              - not_null
+          - name: user_id
+            description: "Foreign key to the users table."
+            tests:
+              - not_null
+              - relationships:
+                  to: source('thelook_ecommerce', 'users')
+                  field: id
+
       - name: users
-        description: "Raw customer profiles"
+        description: "Raw customer profiles and demographic information."
+        loaded_at_field: created_at
+        tags: ['daily']
+        columns:
+          - name: id
+            description: "Primary key — unique customer identifier."
+            tests:
+              - unique
+              - not_null
+          - name: email
+            description: "Customer email address. Contains PII — mask at silver layer."
+            tests:
+              - not_null
+
       - name: order_items
-        description: "Raw line items per order"
+        description: "Raw order line items — one row per product per order."
+        loaded_at_field: created_at
+        tags: ['daily']
+        columns:
+          - name: id
+            description: "Primary key — unique order item identifier."
+            tests:
+              - unique
+              - not_null
+          - name: order_id
+            description: "Foreign key to orders table."
+            tests:
+              - not_null
+              - relationships:
+                  to: source('thelook_ecommerce', 'orders')
+                  field: order_id
+
       - name: products
-        description: "Raw product catalog"
+        description: "Raw product catalog with pricing and category data."
+        loaded_at_field: created_at
+        tags: ['weekly']
+        freshness:                              # products change less often — override
+          warn_after:  {count: 7,  period: day}
+          error_after: {count: 14, period: day}
+        columns:
+          - name: id
+            description: "Primary key — unique product identifier."
+            tests:
+              - unique
+              - not_null
