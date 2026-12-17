@@ -87,12 +87,7 @@ with_business_logic AS (
             ELSE FALSE
         END                                          AS is_returned,
 
-        CASE
-            WHEN age < 25 THEN 'Gen Z'
-            WHEN age < 40 THEN 'Millennial'
-            WHEN age < 55 THEN 'Gen X'
-            ELSE 'Boomer+'
-        END                                          AS age_group
+        {{ get_age_group('age') }}                   AS age_group
 
     FROM joined
 

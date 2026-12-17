@@ -53,7 +53,7 @@ seeds:
         status_label:  STRING
         is_active:     BOOLEAN
         display_order: INT64
-        
+
     age_group_config:
       +column_types:
         age_group:         STRING
@@ -66,3 +66,9 @@ seeds:
 snapshots:
   apdataengineer-dbt:
     +target_schema: snapshots
+
+
+vars:
+  start_date: '2026-01-01'
+  environment: 'dev'
+  enable_pii_masking: true

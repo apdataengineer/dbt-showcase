@@ -82,9 +82,7 @@ with_revenue_metrics AS (
         -- Derived revenue metrics
         ROUND(sale_price - cost, 2)                             AS gross_margin,
 
-        ROUND(
-            (sale_price - cost) / NULLIF(sale_price, 0) * 100,
-        2)                                                       AS margin_pct,
+        {{ safe_divide('(sale_price - cost) * 100', 'sale_price') }}  AS margin_pct,
 
         CASE
             WHEN status = 'returned' THEN sale_price
