@@ -17,37 +17,92 @@
     )
 }}
 
-SELECT
-    o.order_id,
-    o.order_date,
-    o.status,
-    o.item_count,
-    o.returned_date,
-    o.shipped_date,
-    o.delivered_date,
+WITH
 
-    -- Customer details
-    c.customer_id,
-    c.first_name,
-    c.last_name,
-    c.email,
-    c.country,
-    c.city,
-    c.age,
+orders AS (
 
-    -- Derived business fields
-    DATE_DIFF(o.delivered_date, o.order_date, DAY)  AS days_to_deliver,
-    CASE
-        WHEN o.status = 'returned' THEN TRUE
-        ELSE FALSE
-    END                                              AS is_returned,
-    CASE
-        WHEN c.age < 25  THEN 'Gen Z'
-        WHEN c.age < 40  THEN 'Millennial'
-        WHEN c.age < 55  THEN 'Gen X'
-        ELSE 'Boomer+'
-    END                                              AS age_group
+    SELECT *
+    FROM {{ ref('bronze_orders') }}
 
-FROM {{ ref('bronze_orders') }} o
-LEFT JOIN {{ ref('bronze_customers') }} c
-       ON o.customer_id = c.customer_id
+),
+
+customers AS (
+
+    SELECT *
+    FROM {{ ref('bronze_customers') }}
+
+),
+
+joined AS (
+
+    SELECT
+        -- Order fields
+        o.order_id,
+        o.order_date,
+        o.status,
+        o.item_count,
+        o.returned_date,
+        o.shipped_date,
+        o.delivered_date,
+
+        -- Customer fields
+        c.customer_id,
+        c.first_name,
+        c.last_name,
+        c.email,
+        c.country,
+        c.city,
+        c.age
+
+    FROM orders o
+    LEFT JOIN customers c
+           ON o.customer_id = c.customer_id
+
+),
+
+with_business_logic AS (
+
+    SELECT
+        -- All joined fields
+        order_id,
+        order_date,
+        status,
+        item_count,
+        returned_date,
+        shipped_date,
+        delivered_date,
+        customer_id,
+        first_name,
+        last_name,
+        email,
+        country,
+        city,
+        age,
+
+        -- Derived fields
+        DATE_DIFF(delivered_date, order_date, DAY)  AS days_to_deliver,
+
+        CASE
+            WHEN status = 'returned' THEN TRUE
+            ELSE FALSE
+        END                                          AS is_returned,
+
+        CASE
+            WHEN age < 25 THEN 'Gen Z'
+            WHEN age < 40 THEN 'Millennial'
+            WHEN age < 55 THEN 'Gen X'
+            ELSE 'Boomer+'
+        END                                          AS age_group
+
+    FROM joined
+
+),
+
+final AS (
+
+    SELECT *
+    FROM with_business_logic
+
+)
+
+SELECT * FROM final
