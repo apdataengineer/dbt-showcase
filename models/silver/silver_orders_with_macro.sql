@@ -2,18 +2,17 @@
     config(
         materialized = 'table',
         tags         = ['silver', 'daily'],
-        description  = 'Variable test.'
+        description  = 'macro test'
     
     )
 }}
 
 
 WITH source AS (
-    SELECT * FROM {{ ref('bronze_orders') }}
+    SELECT * FROM {{ ref('bronze_order_items') }}
 )
 
 SELECT 
      order_id,
-     total_amount,
-     {{ cents_to_dollars('total_amount', 4) }} AS total_amount_dollars
+     {{ cents_to_dollars('sale_price', 4) }} AS total_amount_dollars
 FROM source 
