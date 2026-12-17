@@ -24,7 +24,7 @@
         country,
         city,
         age,
-        signup_date
+        TIMESTAMP(signup_date) AS signup_date     -- cast DATE → TIMESTAMP for snapshot strategy
     FROM {{ ref('bronze_customers') }}
 
 {% endsnapshot %}
