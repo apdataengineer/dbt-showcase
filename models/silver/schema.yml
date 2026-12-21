@@ -1,0 +1,68 @@
+version: 2
+
+models:
+
+  - name: silver_orders_enriched
+    description: "Orders enriched with customer details and derived business fields."
+    tests:
+      - row_count_within_range:
+          column_name: order_id
+          min_rows: 1000
+          max_rows: 100000000
+    columns:
+      - name: order_id
+        description: "Primary key — unique order identifier"
+        tests:
+          - unique
+          - not_null
+      - name: order_date
+        description: "Date the order was placed"
+        tests:
+          - not_null
+          - no_future_dates
+      - name: status
+        description: "Current order status"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['placed', 'processing', 'shipped', 'complete', 'returned', 'cancelled']
+      - name: email
+        description: "Customer email — PII"
+        tests:
+          - is_valid_email
+      - name: days_to_deliver
+        description: "Days between order date and delivery"
+        tests:
+          - is_non_negative
+
+  - name: silver_order_items_enriched
+    description: "Order items enriched with product details and gross margin metrics."
+    tests:
+      - row_count_within_range:
+          column_name: order_item_id
+          min_rows: 1000
+          max_rows: 500000000
+    columns:
+      - name: order_item_id
+        description: "Primary key — unique order item identifier"
+        tests:
+          - unique
+          - not_null
+      - name: sale_price
+        description: "Actual sale price of the item"
+        tests:
+          - not_null
+          - is_positive
+      - name: gross_margin
+        description: "sale_price minus cost"
+        tests:
+          - is_non_negative
+      - name: refund_amount
+        description: "Refund amount if item returned, else 0"
+        tests:
+          - is_non_negative
+      - name: created_date
+        description: "Date the order item was created"
+        tests:
+          - not_null
+          - no_future_dates
