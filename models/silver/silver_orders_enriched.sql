@@ -64,6 +64,8 @@ with_business_logic AS (
 
     SELECT
         -- All joined fields
+        {{ dbt_utils.generate_surrogate_key(['order_id']) }}
+                                                    AS order_sk,
         order_id,
         order_date,
         status,
