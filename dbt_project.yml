@@ -15,8 +15,24 @@ profile: 'default'
 # ---------------------------------------------------------------------------
 
 # on-run-start: fires ONCE before any model runs
+# Creates audit tables if they don't exist yet
 on-run-start:
-  - "CREATE SCHEMA IF NOT EXISTS `{{ target.project }}.dbt_apdataengineer_audit`"
+  - >
+    CREATE TABLE IF NOT EXISTS `{{ target.project }}.dbt_apdataengineer_audit.dbt_run_log`
+    (
+      invocation_id  STRING,
+      target_name    STRING,
+      run_ended_at   TIMESTAMP,
+      status         STRING
+    )
+  - >
+    CREATE TABLE IF NOT EXISTS `{{ target.project }}.dbt_apdataengineer_audit.table_refresh_log`
+    (
+      table_name    STRING,
+      layer         STRING,
+      refreshed_at  TIMESTAMP,
+      target_name   STRING
+    )
 
 # on-run-end: fires ONCE after all models finish
 on-run-end:
@@ -57,7 +73,7 @@ models:
       +tags: ['gold']
       +post-hook:
         - >
-          INSERT INTO `{{ target.project }}.audit.table_refresh_log`
+          INSERT INTO `{{ target.project }}.dbt_apdataengineer_audit.table_refresh_log`
             (table_name, layer, refreshed_at, target_name)
           VALUES
             ('{{ this }}', 'gold', CURRENT_TIMESTAMP(), '{{ target.name }}')

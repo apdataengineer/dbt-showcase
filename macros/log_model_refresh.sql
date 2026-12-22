@@ -5,7 +5,7 @@
 
 {% macro log_model_refresh(layer='unknown') %}
 
-    INSERT INTO `{{ target.project }}.audit.table_refresh_log`
+    INSERT INTO `{{ target.project }}.dbt_apdataengineer_audit.table_refresh_log`
         (table_name, layer, refreshed_at, target_name)
     VALUES
         ('{{ this }}', '{{ layer }}', CURRENT_TIMESTAMP(), '{{ target.name }}')
