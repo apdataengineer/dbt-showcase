@@ -13,7 +13,8 @@
             "data_type"   : "date",
             "granularity" : "month"
         },
-        cluster_by   = ["country", "status"]
+        cluster_by   = ["country", "status"],
+        post_hook    = "{{ log_model_refresh(layer='gold') }}"
     )
 }}
 

@@ -10,6 +10,21 @@ config-version: 2
 # This setting configures which "profile" dbt uses for this project.
 profile: 'default'
 
+# ---------------------------------------------------------------------------
+# HOOKS — run SQL at key lifecycle points
+# ---------------------------------------------------------------------------
+
+# on-run-start: fires ONCE before any model runs
+on-run-start:
+  - "CREATE SCHEMA IF NOT EXISTS `{{ target.project }}.audit`"
+
+# on-run-end: fires ONCE after all models finish
+on-run-end:
+  - >
+    INSERT INTO `{{ target.project }}.audit.dbt_run_log`
+      (invocation_id, target_name, run_ended_at, status)
+    VALUES
+      ('{{ invocation_id }}', '{{ target.name }}', CURRENT_TIMESTAMP(), 'completed')
 
 model-paths: ["models"]
 analysis-paths: ["analyses"]
@@ -37,9 +52,15 @@ models:
       +tags: ['silver']           # tag all silver models for selective runs 
 
     gold:
-      +materialized: table        # all models in models/silver/ = tables
-      +schema: gold             # writes to dataset: dbt_xyz_gold
-      +tags: ['gold']           # tag all gold models for selective runs  
+      +materialized: table
+      +schema: gold
+      +tags: ['gold']
+      +post-hook:
+        - >
+          INSERT INTO `{{ target.project }}.audit.table_refresh_log`
+            (table_name, layer, refreshed_at, target_name)
+          VALUES
+            ('{{ this }}', 'gold', CURRENT_TIMESTAMP(), '{{ target.name }}')
 
 
 seeds:
