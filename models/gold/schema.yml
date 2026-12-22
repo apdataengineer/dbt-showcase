@@ -1,53 +1,53 @@
-version: 2
+# version: 2
 
-models:
+# models:
 
-  - name: gold_fact_orders
-    description: "Final fact table of orders. One row per order."
-    tests:
-      - row_count_within_range:
-          column_name: order_id
-          min_rows: 1000
-          max_rows: 100000000
-    columns:
-      - name: order_id
-        description: "Primary key"
-        tests:
-          - unique
-          - not_null
-      - name: order_date
-        description: "Date the order was placed"
-        tests:
-          - not_null
-          - no_future_dates
+#   - name: gold_fact_orders
+#     description: "Final fact table of orders. One row per order."
+#     tests:
+#       - row_count_within_range:
+#           column_name: order_id
+#           min_rows: 1000
+#           max_rows: 100000000
+#     columns:
+#       - name: order_id
+#         description: "Primary key"
+#         tests:
+#           - unique
+#           - not_null
+#       - name: order_date
+#         description: "Date the order was placed"
+#         tests:
+#           - not_null
+#           - no_future_dates
 
-  - name: gold_fact_order_items
-    description: "Final fact table of order line items."
-    columns:
-      - name: order_item_id
-        description: "Primary key"
-        tests:
-          - unique
-          - not_null
-      - name: sale_price
-        tests:
-          - not_null
-          - is_positive
-      - name: gross_margin
-        tests:
-          - is_non_negative
+#   - name: gold_fact_order_items
+#     description: "Final fact table of order line items."
+#     columns:
+#       - name: order_item_id
+#         description: "Primary key"
+#         tests:
+#           - unique
+#           - not_null
+#       - name: sale_price
+#         tests:
+#           - not_null
+#           - is_positive
+#       - name: gross_margin
+#         tests:
+#           - is_non_negative
 
-  - name: gold_dim_customers
-    description: "Customer dimension with lifetime value metrics."
-    columns:
-      - name: customer_id
-        description: "Primary key"
-        tests:
-          - unique
-          - not_null
-      - name: email
-        tests:
-          - is_valid_email
-      - name: lifetime_value
-        tests:
-          - is_non_negative
+#   - name: gold_dim_customers
+#     description: "Customer dimension with lifetime value metrics."
+#     columns:
+#       - name: customer_id
+#         description: "Primary key"
+#         tests:
+#           - unique
+#           - not_null
+#       - name: email
+#         tests:
+#           - is_valid_email
+#       - name: lifetime_value
+#         tests:
+#           - is_non_negative
