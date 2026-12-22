@@ -19,7 +19,10 @@ models:
         description: "Date the order was placed"
         tests:
           - not_null
-          - no_future_dates
+          - no_future_dates:
+              primary_key: order_id
+              config:
+                store_failures: true
       - name: status
         description: "Current order status"
         tests:
@@ -52,7 +55,10 @@ models:
         description: "Actual sale price of the item"
         tests:
           - not_null
-          - is_positive
+          - is_positive:
+              primary_key: order_item_id
+              config:
+                store_failures: true
       - name: gross_margin
         description: "sale_price minus cost"
         tests:
