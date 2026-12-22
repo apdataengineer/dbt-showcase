@@ -16,12 +16,12 @@ profile: 'default'
 
 # on-run-start: fires ONCE before any model runs
 on-run-start:
-  - "CREATE SCHEMA IF NOT EXISTS `{{ target.project }}.audit`"
+  - "CREATE SCHEMA IF NOT EXISTS `{{ target.project }}.dbt_apdataengineer_audit`"
 
 # on-run-end: fires ONCE after all models finish
 on-run-end:
   - >
-    INSERT INTO `{{ target.project }}.audit.dbt_run_log`
+    INSERT INTO `{{ target.project }}.dbt_apdataengineer_audit.dbt_run_log`
       (invocation_id, target_name, run_ended_at, status)
     VALUES
       ('{{ invocation_id }}', '{{ target.name }}', CURRENT_TIMESTAMP(), 'completed')
